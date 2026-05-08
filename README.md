@@ -18,18 +18,21 @@ Pre-entrega/
 
 ## 🛠️ Tecnologías usadas
 
-- HTML5 (estructura semántica)
-- CSS3 (Flexbox, modelo de caja, pseudo-clases)
+- HTML5 (estructura de còdigo)
+- CSS (Estilos)
 - Google Fonts (tipografía Quicksand)
 - Font Awesome 6 (iconos)
+- ChatGPT (Creaciòn de imagenes)
+- Pexels (Video de pàgina inicial) Debe ser menor a 100MB para evitar error en subida de còdigo a Git Hub
+
 
 ## ✨ Secciones de la página
 
 1. Header con logo y menú de navegación
-2. Hero con video de fondo
+2. Video de fondo
 3. Sección de 6 productos en grilla de 3 columnas
-4. Formulario de contacto
-5. Footer con redes sociales
+4. Formulario de contacto (Pendiente guardar informaciòn de formulario)
+5. Footer con redes sociales (Pendiente conexiòn a redes)
 
 ## 👤 Autora
 
