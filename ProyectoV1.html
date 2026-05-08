@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <title>Swimmer's Dream - La Tienda que te acompaña en el agua</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+        <link rel="stylesheet" href="css/style.css">
+    </head>
+
+    <body>
+        <!-- Header de la pagina -->
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-person-swimming"></i>
+                <h1>Swimmer's Dream</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li> <a href="#inicio">Inicio</a></li>
+                    <li> <a href="#productos">Producto</a></li>
+                    <li> <a href="#contacto">Contacto</a></li>
+                </ul>
+
+            </nav>
+        </header>
+
+        <!-- Pantalla con video -->
+        <section id="inicio" class =hero>
+            <video autoplay muted loop class="video-fondo">
+            <source src="img/hero-piscina.mp4" type="video/mp4">
+        </video>
+        <div class="hero-contenido">
+            <h2>Te acompañamos en cada brazada</h2>
+            <p>Equipá tu próximo entrenamiento con productos de calidad profesional</p>
+            <a href="#productos" class="boton">Ver productos</a>
+        </div>
+        </section>
+
+        <!-- Secciòn de productos -->
+        <section id="productos" class="seccion-productos">
+            <h2>Nuestros productos</h2>
+            <p class="subtitulo"> Todo lo que necesitás para nadar como un profesional</p>
+            <div class="contenedor-productos">
+            
+            <!-- Producto 1 -->
+            <div class="tarjeta-producto">
+                <img src="img/gorro.jpg" alt="Gorro de natación" width="300" height="300">
+                <h3><i class="fa-solid fa-circle-dot"></i> Gorros de silicona</h3>
+                <p>Reducen la resistencia y protegen tu cabello del cloro de tu color favorito</p>
+                <span class="precio">$15.000</span>
+            </div>
+
+            <!-- Producto 2 -->
+            <div class="tarjeta-producto">
+                <img src="img/lentes.jpg" alt="Lentes de natación" width="300" height="300">
+                <h3><i class="fa-solid fa-glasses"></i> Lentes profesionales</h3>
+                <p>Anti-empañantes y con protección UV.</p>
+                <span class="precio">$25.000</span>
+            </div>
+
+
+            <!-- Producto 3 -->
+            <div class="tarjeta-producto">
+                <img src="img/traje.jpg" alt="Traje de baño deportivo" width="300" height="300">
+                <h3><i class="fa-solid fa-shirt"></i> Trajes de baño</h3>
+                <p>Resistentes al cloro y de alta durabilidad para un entrenamiento cómodo.</p>
+                <span class="precio">$45.000</span>
+            </div>
+
+            <!-- Producto 4 -->
+            <div class="tarjeta-producto">
+                <img src="img/aletas.jpg" alt="Aletas de entrenamiento" width="300" height="300">
+                <h3><i class="fa-solid fa-fish-fins"></i> Aletas</h3>
+                <p>Fortalecen piernas y mejoran la técnica de patada.</p>
+                <span class="precio">$35.000</span>
+            </div>
+            
+            <!-- Producto 5 -->
+            <div class="tarjeta-producto">
+                <img src="img/paletas.jpg" alt="Paletas para brazada" width="300" height="300">
+                <h3><i class="fa-solid fa-hand"></i> Paletas</h3>
+                <p>Trabaja la fuerza en tus brazos y técnica de tus brazadas.</p>
+                <span class="precio">$20.000</span>
+            </div>
+            
+            <!-- Producto 6 -->
+            <div class="tarjeta-producto">
+                <img src="img/tabla.jpg" alt="Tabla flotadora" width="300" height="300">
+                <h3><i class="fa-solid fa-water"></i> Tablas flotadoras</h3>
+                <p>Ideales para ejercicios de piernas y técnica.</p>
+                <span class="precio">$30.000</span>
+            </div>
+
+</section>
+
+<section id="contacto" class="seccion-contacto">
+    <h2>Contactanos</h2>
+    <p class="subtitulo">¿Queres alguno de nuestros productos? Escribenos</p>
+    <form action="gracias.html" method="get" class="formulario">
+            
+            <label for="nombre"><i class="fa-solid fa-user"></i> Nombre completo:</label>
+            <input type="text" id="nombre" name="nombre" required>
+
+            <label for="email"><i class="fa-solid fa-envelope"></i> Correo electrónico:</label>
+            <input type="email" id="email" name="email" required>
+
+            <label for="telefono"><i class="fa-solid fa-phone"></i> Teléfono:</label>
+            <input type="tel" id="telefono" name="telefono">
+
+            <label for="mensaje"><i class="fa-solid fa-comment"></i> Mensaje:</label>
+            <input type="text" id="mensaje" name="mensaje" required>
+
+            <input type="submit" value="Enviar consulta">
+        </form>
+
+</section>
+
+<!-- Footer -->
+<footer>
+<div class="redes">
+            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#"><i class="fa-brands fa-facebook"></i></a>
+            <a href="#"><i class="fa-brands fa-twitter"></i></a>
+            <a href="#"><i class="fa-brands fa-youtube"></i></a>
+</div>
+        <p> 2026 Swimmer's Dream — Todos los derechos reservados</p>
+        <p><i class="fa-solid fa-location-dot"></i> Buenos Aires, Argentina</p>
+
+</footer>
+
+    </body>
+</html>
