@@ -10,6 +10,8 @@
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
         <link rel="stylesheet" href="css/style.css">
+        
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     </head>
 
     <body>
@@ -21,16 +23,21 @@
             </div>
             <nav>
                 <ul>
-                    <li> <a href="#inicio">Inicio</a></li>
-                    <li> <a href="#productos">Producto</a></li>
-                    <li> <a href="#contacto">Contacto</a></li>
+                    <li><a href="#inicio">Inicio</a></li>
+                    <li><a href="#productos">Producto</a></li>
+                    <li><a href="#contacto">Contacto</a></li>
+                    <li>
+                        <a href="#" id="boton-carrito" class="carrito-icono">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                            <span id="contador-carrito" class="contador">0</span>
+                        </a>
+                    </li>
                 </ul>
-
             </nav>
         </header>
 
         <!-- Pantalla con video -->
-        <section id="inicio" class =hero>
+        <section id="inicio" class ="hero">
             <video autoplay muted loop class="video-fondo">
             <source src="img/hero-piscina.mp4" type="video/mp4">
         </video>
@@ -45,57 +52,9 @@
         <section id="productos" class="seccion-productos">
             <h2>Nuestros productos</h2>
             <p class="subtitulo"> Todo lo que necesitás para nadar como un profesional</p>
-            <div class="contenedor-productos">
+            <div class="contenedor-productos" id="contenedor-productos">
             
-            <!-- Producto 1 -->
-            <div class="tarjeta-producto">
-                <img src="img/gorro.jpg" alt="Gorro de natación" width="300" height="300">
-                <h3><i class="fa-solid fa-circle-dot"></i> Gorros de silicona</h3>
-                <p>Reducen la resistencia y protegen tu cabello del cloro de tu color favorito</p>
-                <span class="precio">$15.000</span>
-            </div>
-
-            <!-- Producto 2 -->
-            <div class="tarjeta-producto">
-                <img src="img/lentes.jpg" alt="Lentes de natación" width="300" height="300">
-                <h3><i class="fa-solid fa-glasses"></i> Lentes profesionales</h3>
-                <p>Anti-empañantes y con protección UV.</p>
-                <span class="precio">$25.000</span>
-            </div>
-
-
-            <!-- Producto 3 -->
-            <div class="tarjeta-producto">
-                <img src="img/traje.jpg" alt="Traje de baño deportivo" width="300" height="300">
-                <h3><i class="fa-solid fa-shirt"></i> Trajes de baño</h3>
-                <p>Resistentes al cloro y de alta durabilidad para un entrenamiento cómodo.</p>
-                <span class="precio">$45.000</span>
-            </div>
-
-            <!-- Producto 4 -->
-            <div class="tarjeta-producto">
-                <img src="img/aletas.jpg" alt="Aletas de entrenamiento" width="300" height="300">
-                <h3><i class="fa-solid fa-fish-fins"></i> Aletas</h3>
-                <p>Fortalecen piernas y mejoran la técnica de patada.</p>
-                <span class="precio">$35.000</span>
-            </div>
             
-            <!-- Producto 5 -->
-            <div class="tarjeta-producto">
-                <img src="img/paletas.jpg" alt="Paletas para brazada" width="300" height="300">
-                <h3><i class="fa-solid fa-hand"></i> Paletas</h3>
-                <p>Trabaja la fuerza en tus brazos y técnica de tus brazadas.</p>
-                <span class="precio">$20.000</span>
-            </div>
-            
-            <!-- Producto 6 -->
-            <div class="tarjeta-producto">
-                <img src="img/tabla.jpg" alt="Tabla flotadora" width="300" height="300">
-                <h3><i class="fa-solid fa-water"></i> Tablas flotadoras</h3>
-                <p>Ideales para ejercicios de piernas y técnica.</p>
-                <span class="precio">$30.000</span>
-            </div>
-
 </section>
 
 <section id="contacto" class="seccion-contacto">
@@ -120,6 +79,35 @@
 
 </section>
 
+<!-- Panel lateral del carrito (oculto por defecto) -->
+<div id="overlay-carrito" class="overlay"></div>
+
+<aside id="panel-carrito" class="panel-carrito">
+    <div class="panel-header">
+        <h2><i class="fa-solid fa-cart-shopping"></i> Tu carrito</h2>
+        <button id="cerrar-carrito" class="boton-cerrar">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    
+    <div id="lista-carrito" class="lista-carrito">
+        <!-- Acá JavaScript va a inyectar los productos -->
+    </div>
+    
+    <div class="panel-footer">
+        <div class="total-carrito">
+            <span>Total:</span>
+            <span id="total-carrito">$0</span>
+        </div>
+        <button id="vaciar-carrito" class="boton-vaciar">
+            <i class="fa-solid fa-trash"></i> Vaciar carrito
+        </button>
+        <button id="finalizar-compra" class="boton-finalizar">
+            <i class="fa-solid fa-check"></i> Finalizar compra
+        </button>
+    </div>
+</aside>
+
 <!-- Footer -->
 <footer>
 <div class="redes">
@@ -132,6 +120,8 @@
         <p><i class="fa-solid fa-location-dot"></i> Buenos Aires, Argentina</p>
 
 </footer>
+
+<script src="js/script.js"></script>
 
     </body>
 </html>
