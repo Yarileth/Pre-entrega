@@ -9,9 +9,6 @@
 body {
     font-family: 'Quicksand', sans-serif;
     color: #023E8A;
-    background-image: url('img/fondo-piscina.jpg');
-    background-repeat: repeat;
-    background-size: 400px;
     line-height: 1.6;
 }
 
@@ -128,7 +125,7 @@ nav a:hover {
 
 /* secciòn de productos */
 .seccion-productos {
-    background-color: #CAF0F8;
+    background-color: rgba(202, 240, 248, 0.85); 
     padding: 80px 40px;
     text-align: center;
 }
@@ -141,7 +138,7 @@ nav a:hover {
 }
 
 .subtitulo {
-    color: #0077B6;
+    color: #023E8A;
     font-size: 18px;
     margin-bottom: 50px;
 }
@@ -208,7 +205,7 @@ nav a:hover {
 
 /* Formulario de Contacto */
 .seccion-contacto {
-    background-color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.85);
     padding: 80px 40px;
     text-align: center;
 }
