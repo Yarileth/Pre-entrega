@@ -1,33 +1,26 @@
 // ===========================================
-// SWIMMER'S DREAM - Carrito de compras
+// SWIMMER'S DREAM - E-commerce con autenticación
 // ===========================================
 
+// Variables globales de estado
 let carrito = [];
-let catalogoGlobal = [];   // Guardamos el catálogo para reutilizarlo
+let catalogoGlobal = [];
+let usuarioActivo = null;
 
 // ===== FASE 1: Obtener el catálogo desde el JSON =====
 async function generarProductos() {
     try {
         const response = await fetch('data/productos.json');
-        
-        if (!response.ok) {
-            throw new Error(`Error HTTP: ${response.status}`);
-        }
-        
-        const productos = await response.json();
-        return productos;
-        
+        if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
+        return await response.json();
     } catch (error) {
         console.error("Error al cargar los productos:", error);
-        
-        // ===== NUEVO: Mostrar error con SweetAlert2 =====
         Swal.fire({
             icon: 'error',
             title: 'Error al cargar productos',
             text: 'No pudimos cargar el catálogo. Por favor recargá la página.',
             confirmButtonColor: '#0077B6'
         });
-        
         return [];
     }
 }
@@ -35,18 +28,14 @@ async function generarProductos() {
 // ===== FASE 2: Renderizar productos en el DOM =====
 function renderizarProductos(productos) {
     const contenedor = document.getElementById('contenedor-productos');
-    
     if (productos.length === 0) {
-        contenedor.innerHTML = '<p>No hay productos disponibles en este momento.</p>';
+        contenedor.innerHTML = '<p>No hay productos disponibles.</p>';
         return;
     }
-    
     contenedor.innerHTML = '';
-    
     productos.forEach(producto => {
         const tarjeta = document.createElement('div');
         tarjeta.className = 'tarjeta-producto';
-        
         tarjeta.innerHTML = `
             <img src="${producto.image}" alt="${producto.name}" width="300" height="300">
             <h3>${producto.name}</h3>
@@ -56,26 +45,335 @@ function renderizarProductos(productos) {
                 <i class="fa-solid fa-cart-plus"></i> Agregar al carrito
             </button>
         `;
-        
         contenedor.appendChild(tarjeta);
     });
 }
 
-// ===== FASE 3: CARRITO + LOCALSTORAGE =====
+// ===== FASE 6: AUTENTICACIÓN =====
+
+// Inicializar usuarios en LocalStorage (con usuario demo)
+function inicializarUsuarios() {
+    const usuariosGuardados = localStorage.getItem('usuarios');
+    
+    if (!usuariosGuardados) {
+        // Primera vez: crear usuario demo
+        const usuariosIniciales = [
+            {
+                id: 1,
+                nombre: "Usuario Demo",
+                email: "demo@swimmers.com",
+                password: "Demo1234"
+            }
+        ];
+        localStorage.setItem('usuarios', JSON.stringify(usuariosIniciales));
+    }
+}
+
+// Validar formato de email
+function validarEmail(email) {
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return regex.test(email);
+}
+
+// Validar password: min 8 chars, 1 mayúscula, 1 número
+function validarPassword(password) {
+    if (password.length < 8) return { valido: false, error: "La contraseña debe tener al menos 8 caracteres" };
+    if (!/[A-Z]/.test(password)) return { valido: false, error: "Debe incluir al menos una mayúscula" };
+    if (!/[0-9]/.test(password)) return { valido: false, error: "Debe incluir al menos un número" };
+    return { valido: true };
+}
+
+// Registrar un nuevo usuario
+function registrarUsuario(nombre, email, password) {
+    const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+    
+    // Verificar si el email ya existe
+    if (usuarios.find(u => u.email === email)) {
+        return { exito: false, error: "Ya existe una cuenta con ese email" };
+    }
+    
+    // Crear nuevo usuario
+    const nuevoUsuario = {
+        id: Date.now(), // ID único basado en timestamp
+        nombre: nombre,
+        email: email,
+        password: password
+    };
+    
+    usuarios.push(nuevoUsuario);
+    localStorage.setItem('usuarios', JSON.stringify(usuarios));
+    
+    return { exito: true, usuario: nuevoUsuario };
+}
+
+// Iniciar sesión
+function iniciarSesion(email, password) {
+    const usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+    const usuario = usuarios.find(u => u.email === email && u.password === password);
+    
+    if (!usuario) {
+        return { exito: false, error: "Email o contraseña incorrectos" };
+    }
+    
+    // Guardar sesión activa (sin password por seguridad mínima)
+    const sesion = {
+        id: usuario.id,
+        nombre: usuario.nombre,
+        email: usuario.email
+    };
+    
+    localStorage.setItem('sesionActiva', JSON.stringify(sesion));
+    usuarioActivo = sesion;
+    
+    return { exito: true, usuario: sesion };
+}
+
+// Cerrar sesión
+function cerrarSesion() {
+    localStorage.removeItem('sesionActiva');
+    usuarioActivo = null;
+    carrito = []; // Limpiar carrito en memoria
+    actualizarContador();
+    renderizarCarrito();
+    actualizarHeaderSesion();
+}
+
+// Cargar sesión desde LocalStorage al iniciar
+function cargarSesionDesdeStorage() {
+    const sesionGuardada = localStorage.getItem('sesionActiva');
+    if (sesionGuardada) {
+        usuarioActivo = JSON.parse(sesionGuardada);
+    }
+}
+
+// ===== MODALES DE AUTENTICACIÓN =====
+
+function mostrarModalLogin() {
+    Swal.fire({
+        title: '<i class="fa-solid fa-user"></i> Iniciar sesión',
+        html: `
+            <input id="login-email" class="swal2-input" placeholder="Email" type="email">
+            <input id="login-password" class="swal2-input" placeholder="Contraseña" type="password">
+            <p style="margin-top: 15px; font-size: 13px; color: #888;">
+                ¿No tenés cuenta? <a id="link-registro" style="color: #0077B6; cursor: pointer; font-weight: 600;">Registrate acá</a>
+            </p>
+            <p style="margin-top: 10px; font-size: 12px; color: #888;">
+                💡 Usuario demo: <strong>demo@swimmers.com</strong> / <strong>Demo1234</strong>
+            </p>
+        `,
+        confirmButtonText: 'Iniciar sesión',
+        confirmButtonColor: '#0077B6',
+        showCancelButton: true,
+        cancelButtonText: 'Cancelar',
+        focusConfirm: false,
+        didOpen: () => {
+            // Link de registro
+            document.getElementById('link-registro').addEventListener('click', () => {
+                Swal.close();
+                setTimeout(mostrarModalRegistro, 300);
+            });
+        },
+        preConfirm: () => {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            
+            if (!email || !password) {
+                Swal.showValidationMessage('Completá todos los campos');
+                return false;
+            }
+            
+            if (!validarEmail(email)) {
+                Swal.showValidationMessage('Email con formato inválido');
+                return false;
+            }
+            
+            const resultado = iniciarSesion(email, password);
+            if (!resultado.exito) {
+                Swal.showValidationMessage(resultado.error);
+                return false;
+            }
+            
+            return resultado.usuario;
+        }
+    }).then((resultado) => {
+        if (resultado.isConfirmed && resultado.value) {
+            // Cargar el carrito del usuario logueado
+            cargarCarritoDesdeStorage();
+            actualizarHeaderSesion();
+            renderizarCarrito();
+            
+            Swal.fire({
+                icon: 'success',
+                title: `¡Hola, ${resultado.value.nombre}! 🏊‍♀️`,
+                text: 'Sesión iniciada correctamente',
+                confirmButtonColor: '#0077B6',
+                timer: 2500,
+                timerProgressBar: true
+            });
+        }
+    });
+}
+
+function mostrarModalRegistro() {
+    Swal.fire({
+        title: '<i class="fa-solid fa-user-plus"></i> Crear cuenta',
+        html: `
+            <input id="reg-nombre" class="swal2-input" placeholder="Nombre completo">
+            <input id="reg-email" class="swal2-input" placeholder="Email" type="email">
+            <input id="reg-password" class="swal2-input" placeholder="Contraseña" type="password">
+            <input id="reg-password2" class="swal2-input" placeholder="Repetir contraseña" type="password">
+            <p style="margin-top: 15px; font-size: 12px; color: #888;">
+                La contraseña debe tener al menos 8 caracteres, una mayúscula y un número.
+            </p>
+            <p style="margin-top: 10px; font-size: 13px; color: #888;">
+                ¿Ya tenés cuenta? <a id="link-login" style="color: #0077B6; cursor: pointer; font-weight: 600;">Iniciá sesión</a>
+            </p>
+        `,
+        confirmButtonText: 'Crear cuenta',
+        confirmButtonColor: '#0077B6',
+        showCancelButton: true,
+        cancelButtonText: 'Cancelar',
+        focusConfirm: false,
+        didOpen: () => {
+            document.getElementById('link-login').addEventListener('click', () => {
+                Swal.close();
+                setTimeout(mostrarModalLogin, 300);
+            });
+        },
+        preConfirm: () => {
+            const nombre = document.getElementById('reg-nombre').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const password2 = document.getElementById('reg-password2').value;
+            
+            if (!nombre || !email || !password || !password2) {
+                Swal.showValidationMessage('Completá todos los campos');
+                return false;
+            }
+            
+            if (nombre.length < 2 || nombre.length > 50) {
+                Swal.showValidationMessage('El nombre debe tener entre 2 y 50 caracteres');
+                return false;
+            }
+            
+            if (!validarEmail(email)) {
+                Swal.showValidationMessage('Email con formato inválido');
+                return false;
+            }
+            
+            const validacionPass = validarPassword(password);
+            if (!validacionPass.valido) {
+                Swal.showValidationMessage(validacionPass.error);
+                return false;
+            }
+            
+            if (password !== password2) {
+                Swal.showValidationMessage('Las contraseñas no coinciden');
+                return false;
+            }
+            
+            const resultado = registrarUsuario(nombre, email, password);
+            if (!resultado.exito) {
+                Swal.showValidationMessage(resultado.error);
+                return false;
+            }
+            
+            // Auto-login después de registrar
+            iniciarSesion(email, password);
+            
+            return resultado.usuario;
+        }
+    }).then((resultado) => {
+        if (resultado.isConfirmed && resultado.value) {
+            cargarCarritoDesdeStorage();
+            actualizarHeaderSesion();
+            renderizarCarrito();
+            
+            Swal.fire({
+                icon: 'success',
+                title: `¡Bienvenido/a, ${resultado.value.nombre}! 🎉`,
+                text: 'Tu cuenta fue creada y ya iniciaste sesión',
+                confirmButtonColor: '#0077B6',
+                timer: 3000,
+                timerProgressBar: true
+            });
+        }
+    });
+}
+
+function confirmarLogout() {
+    Swal.fire({
+        title: '¿Cerrar sesión?',
+        text: 'Tu carrito se mantiene guardado para la próxima vez',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, cerrar sesión',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#D62828',
+        cancelButtonColor: '#888'
+    }).then((resultado) => {
+        if (resultado.isConfirmed) {
+            const nombre = usuarioActivo.nombre;
+            cerrarSesion();
+            cerrarCarrito();
+            
+            Swal.fire({
+                icon: 'success',
+                title: `¡Hasta pronto, ${nombre}!`,
+                confirmButtonColor: '#0077B6',
+                timer: 2000,
+                timerProgressBar: true
+            });
+        }
+    });
+}
+
+// Actualizar el header según el estado de sesión
+function actualizarHeaderSesion() {
+    const contenedorSesion = document.getElementById('contenedor-sesion');
+    if (!contenedorSesion) return;
+    
+    if (usuarioActivo) {
+        contenedorSesion.innerHTML = `
+            <span class="saludo-usuario">
+                <i class="fa-solid fa-user-circle"></i> Hola, ${usuarioActivo.nombre.split(' ')[0]}
+            </span>
+            <button id="boton-logout" class="boton-sesion logout" aria-label="Cerrar sesión">
+                <i class="fa-solid fa-right-from-bracket"></i> Salir
+            </button>
+        `;
+        document.getElementById('boton-logout').addEventListener('click', confirmarLogout);
+    } else {
+        contenedorSesion.innerHTML = `
+            <button id="boton-login" class="boton-sesion" aria-label="Iniciar sesión">
+                <i class="fa-solid fa-right-to-bracket"></i> Iniciar sesión
+            </button>
+        `;
+        document.getElementById('boton-login').addEventListener('click', mostrarModalLogin);
+    }
+}
+
+// ===== FASE 3 (modificada): CARRITO POR USUARIO + LOCALSTORAGE =====
+
+function obtenerClaveCarrito() {
+    // Si hay usuario logueado: carrito_ID. Si no: carrito_invitado
+    return usuarioActivo ? `carrito_${usuarioActivo.id}` : 'carrito_invitado';
+}
 
 function cargarCarritoDesdeStorage() {
-    const carritoGuardado = localStorage.getItem('carrito');
+    const clave = obtenerClaveCarrito();
+    const carritoGuardado = localStorage.getItem(clave);
     carrito = carritoGuardado ? JSON.parse(carritoGuardado) : [];
     actualizarContador();
 }
 
 function guardarCarritoEnStorage() {
-    localStorage.setItem('carrito', JSON.stringify(carrito));
+    const clave = obtenerClaveCarrito();
+    localStorage.setItem(clave, JSON.stringify(carrito));
 }
 
 function agregarAlCarrito(productoId) {
     const productoSeleccionado = catalogoGlobal.find(p => p.id === productoId);
-    
     if (!productoSeleccionado) return;
     
     const productoEnCarrito = carrito.find(p => p.id === productoId);
@@ -96,7 +394,6 @@ function agregarAlCarrito(productoId) {
     actualizarContador();
     renderizarCarrito();
     
-    // ===== NUEVO: Toast de confirmación =====
     Swal.fire({
         toast: true,
         position: 'top-end',
@@ -110,11 +407,11 @@ function agregarAlCarrito(productoId) {
 
 function actualizarContador() {
     const contador = document.getElementById('contador-carrito');
-    const totalItems = carrito.reduce((suma, producto) => suma + producto.cantidad, 0);
+    const totalItems = carrito.reduce((suma, p) => suma + p.cantidad, 0);
     contador.textContent = totalItems;
 }
 
-// ===== FASE 4: PANEL DEL CARRITO + EVENTOS =====
+// ===== FASE 4: PANEL DEL CARRITO =====
 
 function abrirCarrito() {
     document.getElementById('panel-carrito').classList.add('activo');
@@ -131,7 +428,6 @@ function renderizarCarrito() {
     const lista = document.getElementById('lista-carrito');
     const totalElement = document.getElementById('total-carrito');
     
-    // Si el carrito está vacío
     if (carrito.length === 0) {
         lista.innerHTML = `
             <div class="carrito-vacio">
@@ -144,7 +440,6 @@ function renderizarCarrito() {
         return;
     }
     
-    // Renderizar cada item del carrito
     lista.innerHTML = '';
     let total = 0;
     
@@ -163,52 +458,45 @@ function renderizarCarrito() {
                     <button class="boton-cantidad boton-restar" data-id="${item.id}">-</button>
                     <span class="cantidad-numero">${item.cantidad}</span>
                     <button class="boton-cantidad boton-sumar" data-id="${item.id}">+</button>
-                    <button class="boton-eliminar" data-id="${item.id}">
+                    <button class="boton-eliminar" data-id="${item.id}" aria-label="Eliminar producto">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </div>
             </div>
         `;
-        
         lista.appendChild(itemHTML);
     });
     
     totalElement.textContent = `$${total.toLocaleString('es-AR')}`;
-    
-    // Configurar los botones de cantidad y eliminar
     configurarBotonesCarrito();
 }
 
-function sumarCantidad(productoId) {
-    const producto = carrito.find(p => p.id === productoId);
-    if (producto) {
-        producto.cantidad += 1;
+function sumarCantidad(id) {
+    const p = carrito.find(p => p.id === id);
+    if (p) {
+        p.cantidad += 1;
         guardarCarritoEnStorage();
         actualizarContador();
         renderizarCarrito();
     }
 }
 
-function restarCantidad(productoId) {
-    const producto = carrito.find(p => p.id === productoId);
-    
-    if (producto) {
-        if (producto.cantidad > 1) {
-            producto.cantidad -= 1;
+function restarCantidad(id) {
+    const p = carrito.find(p => p.id === id);
+    if (p) {
+        if (p.cantidad > 1) {
+            p.cantidad -= 1;
+            guardarCarritoEnStorage();
+            actualizarContador();
+            renderizarCarrito();
         } else {
-            // Si la cantidad es 1, lo eliminamos
-            eliminarDelCarrito(productoId);
-            return;
+            eliminarDelCarrito(id);
         }
-        guardarCarritoEnStorage();
-        actualizarContador();
-        renderizarCarrito();
     }
 }
 
 function eliminarDelCarrito(productoId) {
     const producto = carrito.find(p => p.id === productoId);
-    
     if (!producto) return;
     
     Swal.fire({
@@ -231,7 +519,6 @@ function eliminarDelCarrito(productoId) {
 }
 
 function vaciarCarrito() {
-    // Si el carrito ya está vacío, no preguntar
     if (carrito.length === 0) {
         Swal.fire({
             icon: 'info',
@@ -256,11 +543,9 @@ function vaciarCarrito() {
             guardarCarritoEnStorage();
             actualizarContador();
             renderizarCarrito();
-            
             Swal.fire({
                 icon: 'success',
                 title: 'Carrito vaciado',
-                text: 'Todos los productos fueron eliminados',
                 confirmButtonColor: '#0077B6',
                 timer: 2000,
                 timerProgressBar: true
@@ -270,59 +555,27 @@ function vaciarCarrito() {
 }
 
 function configurarBotonesCarrito() {
-    document.querySelectorAll('.boton-sumar').forEach(boton => {
-        boton.addEventListener('click', () => {
-            const id = parseInt(boton.dataset.id);
-            sumarCantidad(id);
-        });
+    document.querySelectorAll('.boton-sumar').forEach(b => {
+        b.addEventListener('click', () => sumarCantidad(parseInt(b.dataset.id)));
     });
-    
-    document.querySelectorAll('.boton-restar').forEach(boton => {
-        boton.addEventListener('click', () => {
-            const id = parseInt(boton.dataset.id);
-            restarCantidad(id);
-        });
+    document.querySelectorAll('.boton-restar').forEach(b => {
+        b.addEventListener('click', () => restarCantidad(parseInt(b.dataset.id)));
     });
-    
-    document.querySelectorAll('.boton-eliminar').forEach(boton => {
-        boton.addEventListener('click', () => {
-            const id = parseInt(boton.dataset.id);
-            eliminarDelCarrito(id);
-        });
+    document.querySelectorAll('.boton-eliminar').forEach(b => {
+        b.addEventListener('click', () => eliminarDelCarrito(parseInt(b.dataset.id)));
     });
 }
 
 function configurarBotonesAgregar() {
-    const botones = document.querySelectorAll('.boton-agregar');
-    
-    botones.forEach(boton => {
-        boton.addEventListener('click', () => {
-            const productoId = parseInt(boton.dataset.id);
-            agregarAlCarrito(productoId);
-        });
+    document.querySelectorAll('.boton-agregar').forEach(b => {
+        b.addEventListener('click', () => agregarAlCarrito(parseInt(b.dataset.id)));
     });
 }
 
-// ===== EVENTOS GLOBALES =====
+// ===== FINALIZAR COMPRA (CON PROTECCIÓN DE LOGIN) =====
 
-function configurarEventosGlobales() {
-    // Click: abrir el carrito
-    document.getElementById('boton-carrito').addEventListener('click', (e) => {
-        e.preventDefault();
-        abrirCarrito();
-    });
-    
-    // Click: cerrar el carrito
-    document.getElementById('cerrar-carrito').addEventListener('click', cerrarCarrito);
-    
-    // Click en overlay: cerrar el carrito
-    document.getElementById('overlay-carrito').addEventListener('click', cerrarCarrito);
-    
-    // Click: vaciar el carrito
-    document.getElementById('vaciar-carrito').addEventListener('click', vaciarCarrito);
-    
-    // Click: finalizar compra
-    document.getElementById('finalizar-compra').addEventListener('click', () => {
+function finalizarCompra() {
+    // Validación 1: carrito vacío
     if (carrito.length === 0) {
         Swal.fire({
             icon: 'warning',
@@ -333,14 +586,34 @@ function configurarEventosGlobales() {
         return;
     }
     
-    // Calcular total
-    const total = carrito.reduce((suma, item) => suma + (item.amount * item.cantidad), 0);
-    const totalItems = carrito.reduce((suma, item) => suma + item.cantidad, 0);
+    // Validación 2: sin sesión activa
+    if (!usuarioActivo) {
+        Swal.fire({
+            icon: 'info',
+            title: 'Necesitás iniciar sesión',
+            text: 'Para finalizar la compra, primero iniciá sesión o creá una cuenta',
+            confirmButtonText: 'Iniciar sesión',
+            confirmButtonColor: '#0077B6',
+            showCancelButton: true,
+            cancelButtonText: 'Después'
+        }).then((resultado) => {
+            if (resultado.isConfirmed) {
+                cerrarCarrito();
+                setTimeout(mostrarModalLogin, 300);
+            }
+        });
+        return;
+    }
+    
+    // Si está todo OK: confirmar compra
+    const total = carrito.reduce((s, i) => s + (i.amount * i.cantidad), 0);
+    const totalItems = carrito.reduce((s, i) => s + i.cantidad, 0);
     
     Swal.fire({
         title: '¿Confirmar compra?',
         html: `
-            <p>Vas a comprar <strong>${totalItems} producto(s)</strong></p>
+            <p>Hola <strong>${usuarioActivo.nombre.split(' ')[0]}</strong>, vas a comprar:</p>
+            <p style="margin-top: 10px;"><strong>${totalItems} producto(s)</strong></p>
             <p style="font-size: 24px; color: #0077B6; margin-top: 15px;">
                 Total: <strong>$${total.toLocaleString('es-AR')}</strong>
             </p>
@@ -357,15 +630,13 @@ function configurarEventosGlobales() {
                 icon: 'success',
                 title: '¡Compra exitosa!',
                 html: `
-                    <p>Gracias por tu compra 🏊‍♀️</p>
-                    <p style="margin-top: 10px;">Recibirás un email con los detalles del envío.</p>
+                    <p>Gracias por tu compra, ${usuarioActivo.nombre.split(' ')[0]} 🏊‍♀️</p>
+                    <p style="margin-top: 10px;">Te enviamos un email a <strong>${usuarioActivo.email}</strong> con los detalles.</p>
                 `,
                 confirmButtonColor: '#0077B6',
-                confirmButtonText: 'Cerrar',
                 timer: 4000,
                 timerProgressBar: true
             }).then(() => {
-                // Vaciar el carrito después de la compra
                 carrito = [];
                 guardarCarritoEnStorage();
                 actualizarContador();
@@ -374,28 +645,40 @@ function configurarEventosGlobales() {
             });
         }
     });
-});
+}
+
+// ===== EVENTOS GLOBALES =====
+
+function configurarEventosGlobales() {
+    document.getElementById('boton-carrito').addEventListener('click', (e) => {
+        e.preventDefault();
+        abrirCarrito();
+    });
+    document.getElementById('cerrar-carrito').addEventListener('click', cerrarCarrito);
+    document.getElementById('overlay-carrito').addEventListener('click', cerrarCarrito);
+    document.getElementById('vaciar-carrito').addEventListener('click', vaciarCarrito);
+    document.getElementById('finalizar-compra').addEventListener('click', finalizarCompra);
     
-    // Keypress: cerrar el carrito con ESC
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            cerrarCarrito();
-        }
+        if (e.key === 'Escape') cerrarCarrito();
     });
 }
 
 // ===== INICIO DE LA APLICACIÓN =====
 
-// Evento 'load': se ejecuta cuando todo el HTML está cargado
 window.addEventListener('load', async () => {
-    cargarCarritoDesdeStorage();
+    inicializarUsuarios();          // FASE 6: crear usuario demo si no existe
+    cargarSesionDesdeStorage();      // FASE 6: ver si hay sesión activa
+    cargarCarritoDesdeStorage();     // Carga carrito del usuario (o invitado)
     
     catalogoGlobal = await generarProductos();
     renderizarProductos(catalogoGlobal);
     
     configurarBotonesAgregar();
     configurarEventosGlobales();
+    actualizarHeaderSesion();        // FASE 6: actualizar UI del header
     
-    console.log("✅ Aplicación inicializada");
+    console.log("✅ App inicializada");
+    console.log("Usuario activo:", usuarioActivo);
     console.log("Carrito actual:", carrito);
 });
