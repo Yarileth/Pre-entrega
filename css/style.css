@@ -596,3 +596,69 @@ footer i {
     transform: translateY(-5px);
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
 }
+
+/* ===== BOTONES DE AUTENTICACIÓN ===== */
+.contenedor-sesion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: 15px;
+}
+
+.saludo-usuario {
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.saludo-usuario i {
+    color: #FFB703;
+    font-size: 18px;
+}
+
+.boton-sesion {
+    background-color: #FFB703;
+    color: #003F5C;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.boton-sesion:hover {
+    background-color: #FB8500;
+    transform: scale(1.05);
+}
+
+.boton-sesion.logout {
+    background-color: transparent;
+    color: #FFFFFF;
+    border: 2px solid #FFB703;
+}
+
+.boton-sesion.logout:hover {
+    background-color: #D62828;
+    border-color: #D62828;
+    color: #FFFFFF;
+}
+
+/* Responsive: en mobile, esconder el saludo y dejar solo el botón */
+@media (max-width: 768px) {
+    .saludo-usuario {
+        display: none;
+    }
+    .boton-sesion {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+}
