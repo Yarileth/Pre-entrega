@@ -4,111 +4,143 @@
         "name": "Gorro de silicona",
         "description": "Reduce la resistencia y protege tu cabello del cloro.",
         "amount": 15000,
-        "image": "img/gorro.jpg"
+        "image": "img/gorro.jpg",
+        "category": "accesorios",
+        "badge": "Más vendido"
     },
     {
         "id": 2,
         "name": "Lentes profesionales",
         "description": "Anti-empañantes y con protección UV.",
         "amount": 25000,
-        "image": "img/lentes.jpg"
+        "image": "img/lentes.jpg",
+        "category": "accesorios",
+        "badge": null
     },
     {
         "id": 3,
         "name": "Traje de baño deportivo",
         "description": "Resistente al cloro y de alta durabilidad.",
         "amount": 45000,
-        "image": "img/traje.jpg"
+        "image": "img/traje.jpg",
+        "category": "cuidado",
+        "badge": "Nuevo"
     },
     {
         "id": 4,
         "name": "Aletas de entrenamiento",
         "description": "Fortalecen piernas y mejoran la técnica de patada.",
         "amount": 35000,
-        "image": "img/aletas.jpg"
+        "image": "img/aletas.jpg",
+        "category": "entrenamiento",
+        "badge": null
     },
     {
         "id": 5,
         "name": "Paletas para brazada",
         "description": "Trabajan fuerza en brazos y técnica de brazada.",
         "amount": 20000,
-        "image": "img/paletas.jpg"
+        "image": "img/paletas.jpg",
+        "category": "entrenamiento",
+        "badge": null
     },
     {
         "id": 6,
         "name": "Tabla flotadora",
         "description": "Ideal para ejercicios de piernas y técnica.",
         "amount": 30000,
-        "image": "img/tabla.jpg"
+        "image": "img/tabla.jpg",
+        "category": "entrenamiento",
+        "badge": null
     },
     {
         "id": 7,
         "name": "Pull buoy",
         "description": "Flotador entre piernas para trabajar brazada y fuerza superior.",
         "amount": 18000,
-        "image": "img/pullboy.jpg"
+        "image": "img/pullboy.jpg",
+        "category": "entrenamiento",
+        "badge": null
     },
     {
         "id": 8,
         "name": "Snorkel frontal",
         "description": "Permite respirar sin girar la cabeza y mejorar la técnica.",
         "amount": 28000,
-        "image": "img/snorkel.jpg"
+        "image": "img/snorkel.jpg",
+        "category": "entrenamiento",
+        "badge": "Nuevo"
     },
     {
         "id": 9,
         "name": "Toalla de microfibra",
         "description": "Ultra absorbente, secado rápido y fácil de transportar.",
         "amount": 12000,
-        "image": "img/toalla.jpg"
+        "image": "img/toalla.jpg",
+        "category": "cuidado",
+        "badge": null
     },
     {
         "id": 10,
         "name": "Bolso ventilado",
         "description": "Bolso de malla ideal para llevar el equipo mojado.",
         "amount": 22000,
-        "image": "img/bolso.jpg"
+        "image": "img/bolso.jpg",
+        "category": "accesorios",
+        "badge": null
     },
     {
         "id": 11,
         "name": "Pinza nasal",
         "description": "Evita el ingreso de agua y mejora la concentración.",
         "amount": 4000,
-        "image": "img/nariz.jpg"
+        "image": "img/nariz.jpg",
+        "category": "accesorios",
+        "badge": null
     },
     {
         "id": 12,
         "name": "Tapones para oídos",
         "description": "Protegen los oídos del agua y bacterias de la piscina.",
         "amount": 5000,
-        "image": "img/tapones.jpg"
+        "image": "img/tapones.jpg",
+        "category": "accesorios",
+        "badge": null
     },
     {
         "id": 13,
         "name": "Cronómetro deportivo",
         "description": "Para entrenadores y nadadores que controlan sus tiempos.",
         "amount": 32000,
-        "image": "img/cronometro.jpg"
+        "image": "img/cronometro.jpg",
+        "category": "entrenamiento",
+        "badge": null
     },
     {
         "id": 14,
         "name": "Kit anti-empañante",
         "description": "Spray para mantener los lentes claros durante el entrenamiento.",
         "amount": 8000,
-        "image": "img/kit-mantenimiento.jpg"
+        "image": "img/kit-mantenimiento.jpg",
+        "category": "cuidado",
+        "badge": null
     },
     {
         "id": 15,
         "name": "Banda elástica",
         "description": "Para entrenar fuerza y resistencia fuera del agua.",
         "amount": 16000,
-        "image": "img/gym-band.jpg"
+        "image": "img/gym-band.jpg",
+        "category": "entrenamiento",
+        "badge": null
     },
     {
         "id": 16,
         "name": "Pizarra de entrenamiento",
         "description": "Para planificar series y técnica con el coach.",
         "amount": 14000,
-        "image": "img/pizarra.jpg"
+        "image": "img/pizarra.jpg",
+        "category": "entrenamiento",
+        "badge": null
     }
 ]

@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="es">
     <head>
         <meta charset="utf-8">
@@ -7,127 +6,166 @@
         <title>Swimmer's Dream - La Tienda que te acompaña en el agua</title>
         <meta name="description" content="Tienda online de productos profesionales de natación: gorros, lentes, trajes de baño, aletas, paletas y más. Equipá tu próximo entrenamiento.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
         <link rel="stylesheet" href="css/style.css">
-        
+
+        <!-- SweetAlert2 desde CDN -->
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     </head>
 
     <body>
         <!-- Header de la pagina -->
         <header>
-            <div class="logo">
-                <i class="fa-solid fa-person-swimming"></i>
-                <h1>Swimmer's Dream</h1>
+            <div class="header-inner">
+                <a href="#inicio" class="logo" aria-label="Swimmer's Dream, ir al inicio">
+                    <i class="fa-solid fa-person-swimming"></i>
+                    <span class="logo-nombre">Swimmer's Dream</span>
+                </a>
+
+                <nav class="principal" aria-label="Navegación principal">
+                    <a href="#inicio">Inicio</a>
+                    <a href="#productos">Productos</a>
+                    <a href="#contacto">Contacto</a>
+                </nav>
+
+                <div class="header-acciones">
+                    <div id="contenedor-sesion" class="contenedor-sesion">
+                        <!-- JavaScript inyecta el botón Login o el saludo+logout -->
+                    </div>
+                    <a href="#" id="boton-carrito" class="carrito-icono" aria-label="Abrir carrito de compras">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span id="contador-carrito" class="contador" aria-label="Cantidad de productos">0</span>
+                    </a>
+                </div>
             </div>
-            <nav>
-                <ul>
-                    <li><a href="#inicio">Inicio</a></li>
-                    <li><a href="#productos">Producto</a></li>
-                    <li><a href="#contacto">Contacto</a></li>
-                    <li id="contenedor-sesion" class="contenedor-sesion">
-                        <!-- JavaScript va a inyectar el botón Login o el saludo+logout -->
-                    </li>
-                    <li>
-                        <a href="#" id="boton-carrito" class="carrito-icono" aria-label="Abrir carrito de compras">
-                            <i class="fa-solid fa-cart-shopping"></i>
-                            <span id="contador-carrito" class="contador" aria-label="Cantidad de productos">0</span>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
         </header>
 
-        <!-- Pantalla con video -->
-    <main>
-        <section id="inicio" class ="hero">
-            <video autoplay muted loop playsinline preload="metadata" poster="img/hero-poster.jpg" class="video-fondo">
-                <source src="img/hero-piscina.mp4" type="video/mp4">
-            </video>
-        <div class="hero-contenido">
-            <h2>Te acompañamos en cada brazada</h2>
-            <p>Equipá tu próximo entrenamiento con productos de calidad profesional</p>
-            <a href="#productos" class="boton">Ver productos</a>
-        </div>
-        </section>
+        <main>
+            <!-- Hero con video -->
+            <section id="inicio" class="hero">
+                <video autoplay muted loop playsinline preload="metadata" poster="img/hero-poster.jpg" class="video-fondo">
+                    <source src="img/hero-piscina.mp4" type="video/mp4">
+                </video>
+                <div class="hero-overlay" aria-hidden="true"></div>
+                <div class="hero-contenido">
+                    <span class="hero-eyebrow">Equipamiento profesional de natación</span>
+                    <h1>Te acompañamos en cada brazada</h1>
+                    <p>Equipá tu próximo entrenamiento con productos de calidad profesional, elegidos por nadadores para nadadores.</p>
+                    <a href="#productos" class="boton">Ver productos</a>
+                </div>
+            </section>
 
-        <!-- Secciòn de productos -->
-        <section id="productos" class="seccion-productos">
-            <h2>Nuestros productos</h2>
-            <p class="subtitulo"> Todo lo que necesitás para nadar como un profesional</p>
-            <div class="contenedor-productos" id="contenedor-productos">
-            
-            
-</section>
+            <!-- Divisor andarivel -->
+            <div class="andarivel" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
 
-<section id="contacto" class="seccion-contacto">
-    <h2>Contactanos</h2>
-    <p class="subtitulo">¿Queres alguno de nuestros productos? Escribenos</p>
-    <form action="gracias.html" method="get" class="formulario">
-            
-            <label for="nombre"><i class="fa-solid fa-user"></i> Nombre completo:</label>
-            <input type="text" id="nombre" name="nombre" required>
+            <!-- Sección de productos -->
+            <section id="productos" class="seccion-productos">
+                <h2>Nuestros productos</h2>
+                <p class="subtitulo">Todo lo que necesitás para nadar como un profesional</p>
 
-            <label for="email"><i class="fa-solid fa-envelope"></i> Correo electrónico:</label>
-            <input type="email" id="email" name="email" required>
+                <div class="chips" role="group" aria-label="Filtrar productos por categoría">
+                    <button class="chip activo" data-categoria="todos">Todos</button>
+                    <button class="chip" data-categoria="entrenamiento">Entrenamiento</button>
+                    <button class="chip" data-categoria="accesorios">Accesorios</button>
+                    <button class="chip" data-categoria="cuidado">Indumentaria y cuidado</button>
+                </div>
 
-            <label for="telefono"><i class="fa-solid fa-phone"></i> Teléfono:</label>
-            <input type="tel" id="telefono" name="telefono">
+                <div class="contenedor-productos" id="contenedor-productos">
+                    <!-- JavaScript inyecta los productos del JSON -->
+                </div>
+            </section>
 
-            <label for="mensaje"><i class="fa-solid fa-comment"></i> Mensaje:</label>
-            <input type="text" id="mensaje" name="mensaje" required>
+            <!-- Franja de confianza -->
+            <section class="confianza" aria-label="Beneficios de comprar en Swimmer's Dream">
+                <div class="confianza-inner">
+                    <div class="confianza-item">
+                        <div class="icono"><i class="fa-solid fa-truck-fast"></i></div>
+                        <h3>Envíos a todo el país</h3>
+                        <p>Recibí tu equipo en 24-72 hs en CABA y GBA.</p>
+                    </div>
+                    <div class="confianza-item">
+                        <div class="icono"><i class="fa-solid fa-rotate-left"></i></div>
+                        <h3>Cambios sin vueltas</h3>
+                        <p>30 días para cambiar talle o producto.</p>
+                    </div>
+                    <div class="confianza-item">
+                        <div class="icono"><i class="fa-solid fa-lock"></i></div>
+                        <h3>Compra protegida</h3>
+                        <p>Tus datos y tu pago siempre seguros.</p>
+                    </div>
+                </div>
+            </section>
 
-            <input type="submit" value="Enviar consulta">
-        </form>
+            <!-- Sección de contacto -->
+            <section id="contacto" class="seccion-contacto">
+                <h2>Contactanos</h2>
+                <p class="subtitulo">¿Querés alguno de nuestros productos? Escribinos</p>
+                <form action="gracias.html" method="get" class="formulario">
 
-</section>
+                    <label for="nombre"><i class="fa-solid fa-user"></i> Nombre completo:</label>
+                    <input type="text" id="nombre" name="nombre" required>
 
-</main>
+                    <label for="email"><i class="fa-solid fa-envelope"></i> Correo electrónico:</label>
+                    <input type="email" id="email" name="email" required>
 
-<!-- Panel lateral del carrito (oculto por defecto) -->
-<div id="overlay-carrito" class="overlay"></div>
+                    <label for="telefono"><i class="fa-solid fa-phone"></i> Teléfono:</label>
+                    <input type="tel" id="telefono" name="telefono">
 
-<aside id="panel-carrito" class="panel-carrito">
-    <div class="panel-header">
-        <h2><i class="fa-solid fa-cart-shopping"></i> Tu carrito</h2>
-        <button id="cerrar-carrito" class="boton-cerrar" aria-label="Cerrar carrito">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
-    </div>
-    
-    <div id="lista-carrito" class="lista-carrito">
-        <!-- Acá JavaScript va a inyectar los productos -->
-    </div>
-    
-    <div class="panel-footer">
-        <div class="total-carrito">
-            <span>Total:</span>
-            <span id="total-carrito">$0</span>
-        </div>
-        <button id="vaciar-carrito" class="boton-vaciar">
-            <i class="fa-solid fa-trash"></i> Vaciar carrito
-        </button>
-        <button id="finalizar-compra" class="boton-finalizar">
-            <i class="fa-solid fa-check"></i> Finalizar compra
-        </button>
-    </div>
-</aside>
+                    <label for="mensaje"><i class="fa-solid fa-comment"></i> Mensaje:</label>
+                    <textarea id="mensaje" name="mensaje" required></textarea>
 
-<!-- Footer -->
-<footer>
-<div class="redes">
-    <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-    <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
-    <a href="#" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
-    <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-</div>
-        <p> 2026 Swimmer's Dream — Todos los derechos reservados</p>
-        <p><i class="fa-solid fa-location-dot"></i> Buenos Aires, Argentina</p>
+                    <input type="submit" value="Enviar consulta">
+                </form>
+            </section>
+        </main>
 
-</footer>
+        <!-- Panel lateral del carrito (oculto por defecto) -->
+        <div id="overlay-carrito" class="overlay"></div>
 
-<script src="js/script.js"></script>
+        <aside id="panel-carrito" class="panel-carrito">
+            <div class="panel-header">
+                <h2><i class="fa-solid fa-cart-shopping"></i> Tu carrito</h2>
+                <button id="cerrar-carrito" class="boton-cerrar" aria-label="Cerrar carrito">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
 
+            <div id="lista-carrito" class="lista-carrito">
+                <!-- JavaScript inyecta los productos -->
+            </div>
+
+            <div class="panel-footer">
+                <div class="total-carrito">
+                    <span>Total:</span>
+                    <span id="total-carrito">$0</span>
+                </div>
+                <button id="vaciar-carrito" class="boton-vaciar">
+                    <i class="fa-solid fa-trash"></i> Vaciar carrito
+                </button>
+                <button id="finalizar-compra" class="boton-finalizar">
+                    <i class="fa-solid fa-check"></i> Finalizar compra
+                </button>
+            </div>
+        </aside>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-logo">Swimmer's <span>Dream</span></div>
+            <p>La tienda que te acompaña en el agua</p>
+            <div class="redes">
+                <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+                <a href="#" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
+                <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+            <p class="legal">© 2026 Swimmer's Dream — Todos los derechos reservados</p>
+            <p class="legal"><i class="fa-solid fa-location-dot"></i> Buenos Aires, Argentina</p>
+        </footer>
+
+        <script src="js/script.js"></script>
     </body>
 </html>
