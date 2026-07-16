@@ -117,6 +117,13 @@ El sistema de autenticación de este proyecto es **simulado con fines educativos
 - Tokens de sesión (JWT).
 - Servicios como Firebase Authentication, Auth0 o Supabase.
 
+### 🎨 Rediseño v3 (UX/UI)
+- Design system con CSS variables (design tokens)
+- Filtrado de productos por categorías
+- Stepper de cantidades directo en las cards, sincronizado con el carrito
+- Menú desplegable de usuario con sesión
+- Diseño mobile-first: 2/3/4 columnas según pantalla
+
 Este proyecto demuestra los **patrones de UI/UX y la lógica de validación**, no la seguridad de producción.
 
 ## 👤 Autora
