@@ -7,7 +7,7 @@ let carrito = [];
 let catalogoGlobal = [];
 let usuarioActivo = null;
 
-// ===== FASE 1: Obtener el catálogo desde el JSON =====
+// ===== CATÁLOGO =====
 async function generarProductos() {
     try {
         const response = await fetch('data/productos.json');
@@ -25,7 +25,30 @@ async function generarProductos() {
     }
 }
 
-// ===== FASE 2: Renderizar productos en el DOM (v3: nuevo diseño de card) =====
+// ===== RENDER DE PRODUCTOS =====
+
+// Devuelve el HTML de la acción de una card:
+// botón "Agregar" si no está en el carrito, stepper (- cant +) si ya está
+function htmlAccionCard(productoId) {
+    const enCarrito = carrito.find(p => p.id === productoId);
+
+    if (enCarrito) {
+        return `
+            <div class="stepper">
+                <button class="stepper-btn stepper-restar" data-id="${productoId}" aria-label="Quitar una unidad">−</button>
+                <span class="stepper-cantidad">${enCarrito.cantidad}</span>
+                <button class="stepper-btn stepper-sumar" data-id="${productoId}" aria-label="Agregar una unidad">+</button>
+            </div>
+        `;
+    }
+
+    return `
+        <button class="boton-agregar" data-id="${productoId}">
+            <i class="fa-solid fa-cart-plus"></i> Agregar
+        </button>
+    `;
+}
+
 function renderizarProductos(productos) {
     const contenedor = document.getElementById('contenedor-productos');
 
@@ -40,7 +63,6 @@ function renderizarProductos(productos) {
         const tarjeta = document.createElement('article');
         tarjeta.className = 'tarjeta-producto';
 
-        // Badge opcional ("Más vendido" en azul, el resto en dorado)
         const badgeHTML = producto.badge
             ? `<span class="card-badge ${producto.badge === 'Más vendido' ? 'top' : ''}">${producto.badge}</span>`
             : '';
@@ -54,9 +76,9 @@ function renderizarProductos(productos) {
                 <h3 class="card-nombre">${producto.name}</h3>
                 <p class="card-desc">${producto.description}</p>
                 <span class="precio">$${producto.amount.toLocaleString('es-AR')}</span>
-                <button class="boton-agregar" data-id="${producto.id}">
-                    <i class="fa-solid fa-cart-plus"></i> Agregar
-                </button>
+                <div class="card-accion" data-id="${producto.id}">
+                    ${htmlAccionCard(producto.id)}
+                </div>
             </div>
         `;
 
@@ -64,27 +86,32 @@ function renderizarProductos(productos) {
     });
 }
 
-// ===== NUEVO v3: Filtrado por categorías =====
+// Actualiza SOLO las acciones de las cards visibles (botón <-> stepper)
+function refrescarAccionesCards() {
+    document.querySelectorAll('.card-accion').forEach(cont => {
+        const id = parseInt(cont.dataset.id);
+        cont.innerHTML = htmlAccionCard(id);
+    });
+}
+
+// ===== FILTRADO POR CATEGORÍAS =====
 function configurarFiltros() {
     document.querySelectorAll('.chip').forEach(chip => {
         chip.addEventListener('click', () => {
-            // Actualizar chip activo
             document.querySelectorAll('.chip').forEach(c => c.classList.remove('activo'));
             chip.classList.add('activo');
 
-            // Filtrar y re-renderizar
             const categoria = chip.dataset.categoria;
             const filtrados = categoria === 'todos'
                 ? catalogoGlobal
                 : catalogoGlobal.filter(p => p.category === categoria);
 
             renderizarProductos(filtrados);
-            configurarBotonesAgregar();
         });
     });
 }
 
-// ===== FASE 6: AUTENTICACIÓN =====
+// ===== AUTENTICACIÓN =====
 
 function inicializarUsuarios() {
     const usuariosGuardados = localStorage.getItem('usuarios');
@@ -157,9 +184,10 @@ function iniciarSesion(email, password) {
 function cerrarSesion() {
     localStorage.removeItem('sesionActiva');
     usuarioActivo = null;
-    carrito = [];
-    actualizarContador();
+    // Al salir, vuelve el carrito de invitado (el del usuario queda guardado)
+    cargarCarritoDesdeStorage();
     renderizarCarrito();
+    refrescarAccionesCards();
     actualizarHeaderSesion();
 }
 
@@ -223,13 +251,14 @@ function mostrarModalLogin() {
             cargarCarritoDesdeStorage();
             actualizarHeaderSesion();
             renderizarCarrito();
+            refrescarAccionesCards();
 
             Swal.fire({
                 icon: 'success',
-                title: `¡Hola, ${resultado.value.nombre}! 🏊‍♀️`,
+                title: `¡Hola, ${resultado.value.nombre.split(' ')[0]}! 🏊‍♀️`,
                 text: 'Sesión iniciada correctamente',
                 confirmButtonColor: '#0077B6',
-                timer: 2500,
+                timer: 2000,
                 timerProgressBar: true
             });
         }
@@ -309,13 +338,14 @@ function mostrarModalRegistro() {
             cargarCarritoDesdeStorage();
             actualizarHeaderSesion();
             renderizarCarrito();
+            refrescarAccionesCards();
 
             Swal.fire({
                 icon: 'success',
-                title: `¡Bienvenido/a, ${resultado.value.nombre}! 🎉`,
+                title: `¡Bienvenido/a, ${resultado.value.nombre.split(' ')[0]}! 🎉`,
                 text: 'Tu cuenta fue creada y ya iniciaste sesión',
                 confirmButtonColor: '#0077B6',
-                timer: 3000,
+                timer: 2500,
                 timerProgressBar: true
             });
         }
@@ -323,6 +353,8 @@ function mostrarModalRegistro() {
 }
 
 function confirmarLogout() {
+    cerrarMenuUsuario();
+
     Swal.fire({
         title: '¿Cerrar sesión?',
         text: 'Tu carrito se mantiene guardado para la próxima vez',
@@ -334,7 +366,7 @@ function confirmarLogout() {
         cancelButtonColor: '#888'
     }).then((resultado) => {
         if (resultado.isConfirmed) {
-            const nombre = usuarioActivo.nombre;
+            const nombre = usuarioActivo.nombre.split(' ')[0];
             cerrarSesion();
             cerrarCarrito();
 
@@ -342,26 +374,47 @@ function confirmarLogout() {
                 icon: 'success',
                 title: `¡Hasta pronto, ${nombre}!`,
                 confirmButtonColor: '#0077B6',
-                timer: 2000,
+                timer: 1800,
                 timerProgressBar: true
             });
         }
     });
 }
 
+// ===== HEADER DE SESIÓN (con menú desplegable) =====
+
 function actualizarHeaderSesion() {
     const contenedorSesion = document.getElementById('contenedor-sesion');
     if (!contenedorSesion) return;
 
     if (usuarioActivo) {
+        const primerNombre = usuarioActivo.nombre.split(' ')[0];
         contenedorSesion.innerHTML = `
-            <span class="saludo-usuario">
-                <i class="fa-solid fa-user-circle"></i> Hola, ${usuarioActivo.nombre.split(' ')[0]}
-            </span>
-            <button id="boton-logout" class="boton-sesion logout" aria-label="Cerrar sesión">
-                <i class="fa-solid fa-right-from-bracket"></i> Salir
-            </button>
+            <div class="menu-usuario" id="menu-usuario">
+                <button id="boton-usuario" class="boton-usuario" aria-expanded="false" aria-haspopup="true" aria-label="Menú de usuario">
+                    <i class="fa-solid fa-user-circle"></i>
+                    <span class="nombre-usuario">Hola, ${primerNombre}</span>
+                    <i class="fa-solid fa-chevron-down chevron"></i>
+                </button>
+                <div class="dropdown-usuario" role="menu">
+                    <div class="dropdown-info">
+                        <strong>${usuarioActivo.nombre}</strong>
+                        <small>${usuarioActivo.email}</small>
+                    </div>
+                    <button id="boton-logout" class="dropdown-item peligro" role="menuitem">
+                        <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
+                    </button>
+                </div>
+            </div>
         `;
+
+        document.getElementById('boton-usuario').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const menu = document.getElementById('menu-usuario');
+            const abierto = menu.classList.toggle('abierto');
+            document.getElementById('boton-usuario').setAttribute('aria-expanded', abierto);
+        });
+
         document.getElementById('boton-logout').addEventListener('click', confirmarLogout);
     } else {
         contenedorSesion.innerHTML = `
@@ -370,6 +423,15 @@ function actualizarHeaderSesion() {
             </button>
         `;
         document.getElementById('boton-login').addEventListener('click', mostrarModalLogin);
+    }
+}
+
+function cerrarMenuUsuario() {
+    const menu = document.getElementById('menu-usuario');
+    if (menu) {
+        menu.classList.remove('abierto');
+        const boton = document.getElementById('boton-usuario');
+        if (boton) boton.setAttribute('aria-expanded', 'false');
     }
 }
 
@@ -391,6 +453,14 @@ function guardarCarritoEnStorage() {
     localStorage.setItem(clave, JSON.stringify(carrito));
 }
 
+// Sincroniza todo lo visual después de cualquier cambio en el carrito
+function sincronizarUI() {
+    guardarCarritoEnStorage();
+    actualizarContador();
+    renderizarCarrito();
+    refrescarAccionesCards();
+}
+
 function agregarAlCarrito(productoId) {
     const productoSeleccionado = catalogoGlobal.find(p => p.id === productoId);
     if (!productoSeleccionado) return;
@@ -409,19 +479,39 @@ function agregarAlCarrito(productoId) {
         });
     }
 
-    guardarCarritoEnStorage();
-    actualizarContador();
-    renderizarCarrito();
+    sincronizarUI();
 
+    // Toast discreto (el stepper ya da feedback visual en la card)
     Swal.fire({
         toast: true,
-        position: 'top-end',
+        position: 'bottom',
         icon: 'success',
-        title: `${productoSeleccionado.name} agregado al carrito`,
+        title: 'Agregado al carrito',
         showConfirmButton: false,
-        timer: 2000,
-        timerProgressBar: true
+        timer: 1400
     });
+}
+
+// Suma una unidad desde el stepper de la card
+function sumarUnidadCard(productoId) {
+    const p = carrito.find(p => p.id === productoId);
+    if (p) {
+        p.cantidad += 1;
+        sincronizarUI();
+    }
+}
+
+// Resta una unidad desde el stepper de la card (sin modal: llegar a 0 lo quita)
+function quitarUnidadCard(productoId) {
+    const p = carrito.find(p => p.id === productoId);
+    if (!p) return;
+
+    if (p.cantidad > 1) {
+        p.cantidad -= 1;
+    } else {
+        carrito = carrito.filter(item => item.id !== productoId);
+    }
+    sincronizarUI();
 }
 
 function actualizarContador() {
@@ -474,9 +564,9 @@ function renderizarCarrito() {
                 <h4>${item.name}</h4>
                 <span class="item-precio">$${subtotal.toLocaleString('es-AR')}</span>
                 <div class="item-cantidad">
-                    <button class="boton-cantidad boton-restar" data-id="${item.id}">-</button>
+                    <button class="boton-cantidad boton-restar" data-id="${item.id}" aria-label="Restar unidad">-</button>
                     <span class="cantidad-numero">${item.cantidad}</span>
-                    <button class="boton-cantidad boton-sumar" data-id="${item.id}">+</button>
+                    <button class="boton-cantidad boton-sumar" data-id="${item.id}" aria-label="Sumar unidad">+</button>
                     <button class="boton-eliminar" data-id="${item.id}" aria-label="Eliminar producto">
                         <i class="fa-solid fa-trash"></i>
                     </button>
@@ -494,9 +584,7 @@ function sumarCantidad(id) {
     const p = carrito.find(p => p.id === id);
     if (p) {
         p.cantidad += 1;
-        guardarCarritoEnStorage();
-        actualizarContador();
-        renderizarCarrito();
+        sincronizarUI();
     }
 }
 
@@ -505,9 +593,7 @@ function restarCantidad(id) {
     if (p) {
         if (p.cantidad > 1) {
             p.cantidad -= 1;
-            guardarCarritoEnStorage();
-            actualizarContador();
-            renderizarCarrito();
+            sincronizarUI();
         } else {
             eliminarDelCarrito(id);
         }
@@ -530,9 +616,7 @@ function eliminarDelCarrito(productoId) {
     }).then((resultado) => {
         if (resultado.isConfirmed) {
             carrito = carrito.filter(p => p.id !== productoId);
-            guardarCarritoEnStorage();
-            actualizarContador();
-            renderizarCarrito();
+            sincronizarUI();
         }
     });
 }
@@ -559,15 +643,14 @@ function vaciarCarrito() {
     }).then((resultado) => {
         if (resultado.isConfirmed) {
             carrito = [];
-            guardarCarritoEnStorage();
-            actualizarContador();
-            renderizarCarrito();
+            sincronizarUI();
             Swal.fire({
+                toast: true,
+                position: 'bottom',
                 icon: 'success',
                 title: 'Carrito vaciado',
-                confirmButtonColor: '#0077B6',
-                timer: 2000,
-                timerProgressBar: true
+                showConfirmButton: false,
+                timer: 1600
             });
         }
     });
@@ -585,9 +668,16 @@ function configurarBotonesCarrito() {
     });
 }
 
-function configurarBotonesAgregar() {
-    document.querySelectorAll('.boton-agregar').forEach(b => {
-        b.addEventListener('click', () => agregarAlCarrito(parseInt(b.dataset.id)));
+// Un solo listener para todas las acciones de las cards (delegación de eventos)
+function configurarAccionesProductos() {
+    document.getElementById('contenedor-productos').addEventListener('click', (e) => {
+        const btnAgregar = e.target.closest('.boton-agregar');
+        const btnSumar = e.target.closest('.stepper-sumar');
+        const btnRestar = e.target.closest('.stepper-restar');
+
+        if (btnAgregar) agregarAlCarrito(parseInt(btnAgregar.dataset.id));
+        if (btnSumar) sumarUnidadCard(parseInt(btnSumar.dataset.id));
+        if (btnRestar) quitarUnidadCard(parseInt(btnRestar.dataset.id));
     });
 }
 
@@ -630,7 +720,7 @@ function finalizarCompra() {
         html: `
             <p>Hola <strong>${usuarioActivo.nombre.split(' ')[0]}</strong>, vas a comprar:</p>
             <p style="margin-top: 10px;"><strong>${totalItems} producto(s)</strong></p>
-            <p style="font-size: 24px; color: #0077B6; margin-top: 15px;">
+            <p style="font-size: 24px; color: #073B5C; margin-top: 15px;">
                 Total: <strong>$${total.toLocaleString('es-AR')}</strong>
             </p>
         `,
@@ -654,9 +744,7 @@ function finalizarCompra() {
                 timerProgressBar: true
             }).then(() => {
                 carrito = [];
-                guardarCarritoEnStorage();
-                actualizarContador();
-                renderizarCarrito();
+                sincronizarUI();
                 cerrarCarrito();
             });
         }
@@ -675,8 +763,20 @@ function configurarEventosGlobales() {
     document.getElementById('vaciar-carrito').addEventListener('click', vaciarCarrito);
     document.getElementById('finalizar-compra').addEventListener('click', finalizarCompra);
 
+    // Escape: cierra carrito y menú de usuario
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') cerrarCarrito();
+        if (e.key === 'Escape') {
+            cerrarCarrito();
+            cerrarMenuUsuario();
+        }
+    });
+
+    // Click fuera del menú de usuario: lo cierra
+    document.addEventListener('click', (e) => {
+        const menu = document.getElementById('menu-usuario');
+        if (menu && !menu.contains(e.target)) {
+            cerrarMenuUsuario();
+        }
     });
 }
 
@@ -690,7 +790,7 @@ window.addEventListener('load', async () => {
     catalogoGlobal = await generarProductos();
     renderizarProductos(catalogoGlobal);
 
-    configurarBotonesAgregar();
+    configurarAccionesProductos();
     configurarFiltros();
     configurarEventosGlobales();
     actualizarHeaderSesion();
